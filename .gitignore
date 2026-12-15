@@ -1,0 +1,18 @@
+# Build output (firmware binaries are attached to GitHub Releases instead)
+build/
+
+# Host test binary
+host_test
+host_test.exe
+
+# Toolchain / editor noise
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+.vscode/
+.idea/
+__pycache__/
+*.log
