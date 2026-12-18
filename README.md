@@ -10,7 +10,7 @@ No PendSV here: a Timer0 compare tick drives a naked-ISR context switch
 (r0–r31 + SREG) between tasks, with the same round-robin policy, shell,
 and commands as the ARM ports. 2 KiB of RAM total, and it fits — barely,
 honestly, and on purpose. One port in the
-[PillOS family](https://github.com/jayemabu-spec/PillOS). See
+[PillOS family](https://github.com/fairooz-rubayet/PillOS). See
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```
