@@ -36,7 +36,7 @@ Porting PillOS to another Cortex-M is mostly rewriting `port.c`.
 - **PendSV** is the context switch. Hardware entry pushes
   `r0-r3, r12, lr, pc, xPSR` on the task's **PSP** stack; the handler
   additionally saves `r4-r11` (`stmdb`), stores the PSP in the outgoing
-  TCB (sp is TCB word 0 — `port.c` relies on this), calls
+  TCB (sp is TCB word 0, `port.c` relies on this), calls
   `kernel_pick_next()` (C), restores the next task's `r4-r11`, loads its
   PSP, sets `CONTROL.SPSEL`, and `bx lr` (the exception return pops the
   hardware frame and lands in the new task).
@@ -51,7 +51,7 @@ Porting PillOS to another Cortex-M is mostly rewriting `port.c`.
 - **Priorities (the subtle bit):** PendSV and SysTick are both set to the
   lowest priority (`0xFF`). Equal priorities don't preempt each other, so
   a PendSV pended from inside SysTick only executes *after* SysTick
-  returns to thread mode — meaning PendSV always interrupts a thread
+  returns to thread mode, meaning PendSV always interrupts a thread
   (PSP) context, never a handler context. That keeps exactly one
   `EXC_RETURN` shape (Thread/PSP) in play.
 - **The first switch** is the one exception: boot code runs on MSP and
@@ -79,8 +79,7 @@ low addr  └─────────────────────┘
 ### Stack accounting
 
 Every carved stack is painted `0xA5A5A5A5` at creation. The `tasks`
-command scans from the stack base counting surviving paint words —
-everything below the first overwritten word is "used". It's a high-water
+command scans from the stack base counting surviving paint words, everything below the first overwritten word is "used". It's a high-water
 estimate, not a proof, but it catches 90% of stack overflows while
 developing. (Tasks that return are parked in the trampoline forever:
 static kernels don't do task teardown.)
@@ -96,7 +95,7 @@ Format strings live in flash (`printf_P`); only variables live in RAM.
 | SRAM | `0x0100` (after registers/IO) | 2 KiB | `.data`/`.bss` (TCBs, 640 B stack pool, ring buffer, shell lines), heap, initial stack at RAMEND `0x08FF` growing down |
 
 Measured reference build: **13,626 B program flash (42%)**, 1,853 B
-static RAM (90% — the 2 KiB budget is genuinely tight; see config.h).
+static RAM (90%, the 2 KiB budget is genuinely tight; see config.h).
 Run the shell `mem` command for live numbers.
 
 This build targets the ATmega328P on Arduino Uno (16 MHz crystal,
@@ -111,7 +110,7 @@ Optiboot bootloader (restore via Arduino IDE "Burn Bootloader").
 `malloc` failure modes (fragmentation, exhaustion) are miserable to debug
 over a blinking LED. Static TCBs + a bump stack pool make worst-case RAM
 computable at link time, and the `tasks`/`mem` commands surface the real
-usage. newlib's `printf` may still `_sbrk` a few hundred bytes — bounded,
+usage. newlib's `printf` may still `_sbrk` a few hundred bytes, bounded,
 and capped with a 1 KiB stack guard in `board.c`.
 
 ## Why polling TX, IRQ RX?
@@ -173,7 +172,7 @@ static void cmd_hello(int argc, char **argv)
 | File | Responsibility | Target-specific? |
 |---|---|---|
 | `firmware/kernel.c` | TCBs, tick/delay logic, round-robin choice | No (except `wfi`) |
-| `firmware/port.c` | PendSV/SysTick/PRIMASK assembly & glue | **Yes — Cortex-M only** |
+| `firmware/port.c` | PendSV/SysTick/PRIMASK assembly & glue | **Yes, Cortex-M only** |
 | `firmware/board.c` | Clocks, LED pin, newlib stubs | F103-specific |
 | `firmware/uart.c` | USART1, RX ring, `_write` | F103-specific |
 | `firmware/shell.c` | Editor state machine, commands | No |
@@ -188,7 +187,7 @@ static void cmd_hello(int argc, char **argv)
 ## Known limitations & roadmap
 
 - Single console owner; no locking around `printf` (retargeted UART is
-  shared if several tasks print — lines may interleave).
+  shared if several tasks print, lines may interleave).
 - No priorities beyond round-robin; no semaphores/mutexes (yet).
 - Cooperative output of demo tasks is fine; hard-RT guarantees are not
   claimed at 1 kHz tick / 10 ms slices.

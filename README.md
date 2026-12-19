@@ -5,10 +5,10 @@
 ![Language: C11](https://img.shields.io/badge/Language-C11-orange.svg)
 ![Kernel: preemptive round-robin](https://img.shields.io/badge/Kernel-preemptive%20round--robin-green.svg)
 
-**PillOS on the ATmega328P — the Arduino Uno's 8-bit AVR.**
+**PillOS on the ATmega328P, the Arduino Uno's 8-bit AVR.**
 No PendSV here: a Timer0 compare tick drives a naked-ISR context switch
-(r0–r31 + SREG) between tasks, with the same round-robin policy, shell,
-and commands as the ARM ports. 2 KiB of RAM total, and it fits — barely,
+(r0-r31 + SREG) between tasks, with the same round-robin policy, shell,
+and commands as the ARM ports. 2 KiB of RAM total, and it fits, barely,
 honestly, and on purpose. One port in the
 [PillOS family](https://github.com/fairooz-rubayet/PillOS). See
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -46,7 +46,7 @@ pill>
 - **Heartbeat LED** on PB5/D13 (`led on|off|blink`).
 - **Fits 2 KiB RAM by design**: format strings in flash (`printf_P`),
   640 B static stack pool with paint-based high-water marks, 2-entry
-  shell history, 64 B RX ring. 90% static RAM — see `tasks`/`mem`.
+  shell history, 64 B RX ring. 90% static RAM, see `tasks`/`mem`.
 - **Host-tested portable modules** (calc + ring buffer): 52 checks.
 
 ### Size (measured reference build)
@@ -62,23 +62,22 @@ pill>
 |---|---|
 | Arduino Uno (ATmega328P @ 16 MHz) | factory fuses assumed (ext. crystal) |
 | ICSP programmer | USBasp clone / Arduino-as-ISP / Atmel-ICE (flashing) |
-| SSD1306 OLED (optional, off by default) | PC5/PC4 — see RAM note below |
+| SSD1306 OLED (optional, off by default) | PC5/PC4, see RAM note below |
 
-**Console:** no wiring needed — open the Arduino Serial Monitor (or any
+**Console:** no wiring needed, open the Arduino Serial Monitor (or any
 terminal) on the Uno's USB port at **115200 8N1**. The ATmega16U2 bridge
 talks to USART0 (PD0/PD1) exactly like Arduino sketches.
 
 **LED:** onboard D13 (PB5) blinks out of the box.
 
-**OLED (optional, OFF by default):** the SSD1306 framebuffer is 1 KiB —
-half the chip's RAM. It is compiled out by default
+**OLED (optional, OFF by default):** the SSD1306 framebuffer is 1 KiB, half the chip's RAM. It is compiled out by default
 (`CONFIG_OLED_ENABLED 0`). To experiment: enable it and shrink
 `CONFIG_STACK_POOL_WORDS`/history until the link fits; it's tight.
 
 ## Flashing (read this part)
 
 PillOS links at flash `0x0`, so it is flashed over **ICSP** with a
-hardware programmer — this **erases the Optiboot bootloader**:
+hardware programmer, this **erases the Optiboot bootloader**:
 
 ```sh
 avrdude -c usbasp -p m328p -U flash:w:build/PillOS.hex:i
@@ -103,7 +102,7 @@ Try: `calc (2+3)*4-10/3`, `led blink 200`, `tasks`, `info`, `mem`.
 
 ## Configuration
 
-All tunables in [`firmware/config.h`](firmware/config.h) — RAM-sized for
+All tunables in [`firmware/config.h`](firmware/config.h), RAM-sized for
 2 KiB: pool 160 words (640 B), shell stack 80 words (320 B) in `main.c`,
 history 2, RX ring 64 B, OLED off. UART pins are the fixed PD0/PD1;
 LED is PB5 in `board.c`; I2C bit-bang pins PC5/PC4 in `i2c_bitbang.c`.
@@ -149,4 +148,4 @@ gcc -std=c11 -Wall -Wextra -I firmware tests/host_test.c firmware/calc.c -o host
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
